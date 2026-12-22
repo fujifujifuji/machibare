@@ -35,7 +35,12 @@ export default async function Home() {
       <PostSearchForm action="/posts" apps={apps} defaults={{}} />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-bold">アプリから探す</h2>
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-bold">アプリから探す</h2>
+          <Link href="/apps" className="text-sm font-bold text-red-600 hover:underline">
+            アプリ一覧 →
+          </Link>
+        </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {apps.map((app) => (
             <li key={app.id}>

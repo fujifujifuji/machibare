@@ -28,6 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <nav className="flex items-center gap-2 text-sm font-bold">
               <Link
+                href="/apps"
+                className="rounded-md px-3 py-2 text-zinc-700 hover:bg-zinc-100"
+              >
+                アプリ一覧
+              </Link>
+              <Link
                 href="/posts"
                 className="rounded-md px-3 py-2 text-zinc-700 hover:bg-zinc-100"
               >
