@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Field, FormMessage, inputClass, submitClass } from "@/components/form-controls";
 import { ImagePickerButton } from "@/components/image-picker-button";
+import { submitWithoutReset } from "@/lib/form-submit";
 import {
   OTHER_APP_SLUG,
   bodyTypeLabels,
@@ -65,6 +66,7 @@ export function PostForm({
   return (
     <form
       action={formAction}
+      onSubmit={submitWithoutReset(formAction)}
       className="grid gap-6 rounded-lg border border-zinc-200 bg-white p-5"
     >
       <FormMessage status={state.status} message={state.message} />

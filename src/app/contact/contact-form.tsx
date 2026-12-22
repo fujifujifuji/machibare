@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass, submitClass } from "@/components/form-controls";
+import { submitWithoutReset } from "@/lib/form-submit";
 import { inquiryTypeLabels, inquiryTypeOrder } from "@/lib/labels";
 import type { FormState } from "@/lib/validation";
 import { createInquiryAction, type InquiryField } from "./actions";
@@ -24,6 +25,7 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
   return (
     <form
       action={formAction}
+      onSubmit={submitWithoutReset(formAction)}
       className="grid gap-5 rounded-lg border border-zinc-200 bg-white p-5"
     >
       <FormMessage status={state.status} message={state.message} />
