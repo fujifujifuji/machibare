@@ -1,6 +1,8 @@
 import type {
   AppGroup,
+  BodyType,
   Gender,
+  Habit,
   InquiryType,
   ReportReason,
   TroubleCategory,
@@ -51,6 +53,28 @@ export const genderLabels: Record<Gender, string> = {
   MALE: "男性",
 };
 
+export const bodyTypeLabels: Record<BodyType, string> = {
+  SLIM: "スリム",
+  SLIGHTLY_SLIM: "やや細め",
+  AVERAGE: "普通",
+  GLAMOROUS: "グラマー",
+  MUSCULAR: "筋肉質",
+  SLIGHTLY_CHUBBY: "ややぽっちゃり",
+  CHUBBY: "ぽっちゃり",
+};
+
+export const drinkingLabels: Record<Habit, string> = {
+  YES: "飲む",
+  SOMETIMES: "ときどき飲む",
+  NO: "飲まない",
+};
+
+export const smokingLabels: Record<Habit, string> = {
+  YES: "吸う",
+  SOMETIMES: "ときどき吸う",
+  NO: "吸わない",
+};
+
 /** 「実際に会った／会っていない」の表示 */
 export function metLabel(met: boolean): string {
   return met ? "実際に会った" : "会っていない";
@@ -72,6 +96,8 @@ export const inquiryTypeLabels: Record<InquiryType, string> = {
 
 export const inquiryTypeOrder = Object.keys(inquiryTypeLabels) as InquiryType[];
 export const genderOrder = Object.keys(genderLabels) as Gender[];
+export const bodyTypeOrder = Object.keys(bodyTypeLabels) as BodyType[];
+export const habitOrder = Object.keys(drinkingLabels) as Habit[];
 export const reportReasonOrder = Object.keys(reportReasonLabels) as ReportReason[];
 
 /** カテゴリ別ページのパス */

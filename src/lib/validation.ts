@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
+  BodyType,
   Gender,
+  Habit,
   InquiryType,
   ReportReason,
   TroubleCategory,
@@ -22,6 +24,14 @@ const optionalInt = (min: number, max: number, message: string) =>
     .trim()
     .transform((value) => (value === "" ? null : Number(value)))
     .pipe(z.number().int(message).min(min, message).max(max, message).nullable());
+
+/** 空欄は null、選択があれば enum の値 */
+const optionalEnum = <T extends Record<string, string>>(values: T, message: string) =>
+  z
+    .string()
+    .trim()
+    .transform((value) => (value === "" ? null : value))
+    .pipe(z.enum(values, { error: message }).nullable());
 
 export const postSchema = z.object({
   appId: z.coerce
@@ -45,6 +55,11 @@ export const postSchema = z.object({
   partnerPrefecture: optionalInt(1, PREFECTURE_COUNT, "都道府県を選択してください"),
   partnerAge: optionalInt(18, 99, "年齢は18〜99の数字で入力してください"),
   partnerHeight: optionalInt(100, 250, "身長は100〜250の数字（cm）で入力してください"),
+  partnerBodyType: optionalEnum(BodyType, "体型を選択してください"),
+  partnerOccupation: optionalText(50, "職業"),
+  partnerDrinking: optionalEnum(Habit, "飲酒を選択してください"),
+  partnerSmoking: optionalEnum(Habit, "喫煙を選択してください"),
+  partnerMemberId: optionalText(50, "会員番号"),
   area: optionalText(50, "市区町村など"),
   nickname: optionalText(30, "ニックネーム"),
 });
@@ -67,13 +82,17 @@ export const reportSchema = z.object({
 
 export const inquirySchema = z.object({
   type: z.enum(InquiryType, { error: "お問い合わせの種類を選択してください" }),
-  name: optionalText(50, "お名前"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "お名前を入力してください")
+    .max(50, "お名前は50文字以内で入力してください"),
   email: z
     .string()
     .trim()
+    .min(1, "メールアドレスを入力してください")
     .max(254, "メールアドレスが長すぎます")
-    .transform((value) => (value === "" ? null : value))
-    .pipe(z.email("メールアドレスの形式が正しくありません").nullable()),
+    .pipe(z.email("メールアドレスの形式が正しくありません")),
   body: z
     .string()
     .trim()

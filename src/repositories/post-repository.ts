@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
-import type { Gender, TroubleCategory } from "@/generated/prisma/enums";
+import type { BodyType, Gender, Habit, TroubleCategory } from "@/generated/prisma/enums";
 import { prisma } from "./client";
 import type { AppSummary } from "./app-repository";
 
@@ -20,6 +20,12 @@ export type PostListItem = {
   partnerAge: number | null;
   /** 身長（cm） */
   partnerHeight: number | null;
+  partnerBodyType: BodyType | null;
+  partnerOccupation: string | null;
+  partnerDrinking: Habit | null;
+  partnerSmoking: Habit | null;
+  /** アプリの会員番号・ID */
+  partnerMemberId: string | null;
   /** 実際に会ったかどうか */
   met: boolean;
   area: string | null;
@@ -59,6 +65,11 @@ export type CreatePostInput = {
   partnerPrefecture: number | null;
   partnerAge: number | null;
   partnerHeight: number | null;
+  partnerBodyType: BodyType | null;
+  partnerOccupation: string | null;
+  partnerDrinking: Habit | null;
+  partnerSmoking: Habit | null;
+  partnerMemberId: string | null;
   met: boolean;
   area: string | null;
   nickname: string | null;
@@ -77,6 +88,11 @@ const listSelect = {
   partnerPrefecture: true,
   partnerAge: true,
   partnerHeight: true,
+  partnerBodyType: true,
+  partnerOccupation: true,
+  partnerDrinking: true,
+  partnerSmoking: true,
+  partnerMemberId: true,
   met: true,
   area: true,
   createdAt: true,

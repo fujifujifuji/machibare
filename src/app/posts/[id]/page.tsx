@@ -4,7 +4,15 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CategoryBadge } from "@/components/category-badge";
 import { formatAgeAt, formatDateTime, partnerTraits, summarize } from "@/lib/format";
-import { appDisplayName, genderLabels, metLabel, postHeading } from "@/lib/labels";
+import {
+  appDisplayName,
+  bodyTypeLabels,
+  drinkingLabels,
+  genderLabels,
+  metLabel,
+  postHeading,
+  smokingLabels,
+} from "@/lib/labels";
 import { prefectureName } from "@/lib/prefectures";
 import { parseId } from "@/lib/search-params";
 import { findPublishedCommentsByPostId } from "@/repositories/comment-repository";
@@ -87,6 +95,36 @@ export default async function PostDetailPage({ params }: PageProps<"/posts/[id]"
             <>
               <dt className="text-zinc-500">相手の身長</dt>
               <dd className="font-medium">{post.partnerHeight}cm</dd>
+            </>
+          )}
+          {post.partnerBodyType !== null && (
+            <>
+              <dt className="text-zinc-500">相手の体型</dt>
+              <dd className="font-medium">{bodyTypeLabels[post.partnerBodyType]}</dd>
+            </>
+          )}
+          {post.partnerOccupation && (
+            <>
+              <dt className="text-zinc-500">相手の職業</dt>
+              <dd className="font-medium">{post.partnerOccupation}</dd>
+            </>
+          )}
+          {post.partnerDrinking !== null && (
+            <>
+              <dt className="text-zinc-500">飲酒</dt>
+              <dd className="font-medium">{drinkingLabels[post.partnerDrinking]}</dd>
+            </>
+          )}
+          {post.partnerSmoking !== null && (
+            <>
+              <dt className="text-zinc-500">喫煙</dt>
+              <dd className="font-medium">{smokingLabels[post.partnerSmoking]}</dd>
+            </>
+          )}
+          {post.partnerMemberId && (
+            <>
+              <dt className="text-zinc-500">会員番号</dt>
+              <dd className="break-all font-medium">{post.partnerMemberId}</dd>
             </>
           )}
           <dt className="text-zinc-500">会ったか</dt>

@@ -43,8 +43,8 @@ export async function createInquiryAction(
     notifySlack(
       [
         `:envelope: *お問い合わせ #${inquiryId}*（${inquiryTypeLabels[inquiry.type]}）`,
-        `お名前：${escapeSlack(inquiry.name ?? "（未入力）")}`,
-        `メール：${escapeSlack(inquiry.email ?? "（未入力）")}`,
+        `お名前：${escapeSlack(inquiry.name)}`,
+        `メール：${escapeSlack(inquiry.email)}`,
         "",
         escapeSlack(truncate(inquiry.body, 2000)),
       ].join("\n"),

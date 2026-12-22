@@ -47,11 +47,13 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
         </select>
       </Field>
 
-      <Field label="お名前" htmlFor="name" errors={errors.name}>
+      <Field label="お名前" htmlFor="name" required errors={errors.name}>
         <input
           id="name"
           name="name"
+          required
           maxLength={50}
+          autoComplete="name"
           defaultValue={values.name}
           className={inputClass}
         />
@@ -60,14 +62,17 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
       <Field
         label="メールアドレス"
         htmlFor="email"
-        hint="返信が必要な場合は入力してください"
+        required
+        hint="お問い合わせへの返信に使います"
         errors={errors.email}
       >
         <input
           id="email"
           name="email"
           type="email"
+          required
           maxLength={254}
+          autoComplete="email"
           defaultValue={values.email}
           className={inputClass}
         />

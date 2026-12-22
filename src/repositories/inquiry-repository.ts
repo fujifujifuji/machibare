@@ -4,8 +4,8 @@ import { prisma } from "./client";
 
 export type CreateInquiryInput = {
   type: InquiryType;
-  name: string | null;
-  email: string | null;
+  name: string;
+  email: string;
   body: string;
 };
 

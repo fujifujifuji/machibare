@@ -25,6 +25,24 @@ enum Gender {
   MALE // 男性
 }
 
+/// 相手の体型
+enum BodyType {
+  SLIM // スリム
+  SLIGHTLY_SLIM // やや細め
+  AVERAGE // 普通
+  GLAMOROUS // グラマー
+  MUSCULAR // 筋肉質
+  SLIGHTLY_CHUBBY // ややぽっちゃり
+  CHUBBY // ぽっちゃり
+}
+
+/// 飲酒・喫煙の頻度
+enum Habit {
+  YES // 飲む／吸う
+  SOMETIMES // ときどき
+  NO // 飲まない／吸わない
+}
+
 /// 投稿・コメントの公開状態（通報対応などで非表示にする）
 enum PublishStatus {
   PUBLISHED
@@ -87,6 +105,11 @@ model Post {
   partnerAge        Int?            @map("partner_age") @db.UnsignedTinyInt
   /// 相手の身長（cm）
   partnerHeight     Int?            @map("partner_height") @db.UnsignedSmallInt
+  partnerBodyType   BodyType?       @map("partner_body_type") // 体型
+  partnerOccupation String?         @map("partner_occupation") @db.VarChar(50) // 職業
+  partnerDrinking   Habit?          @map("partner_drinking") // 飲酒
+  partnerSmoking    Habit?          @map("partner_smoking") // 喫煙
+  partnerMemberId   String?         @map("partner_member_id") @db.VarChar(50) // アプリの会員番号・ID
   /// 実際に会ったかどうか
   met               Boolean
   /// 市区町村など（都道府県より細かい地域）
@@ -148,9 +171,9 @@ enum InquiryType {
 model Inquiry {
   id        Int         @id @default(autoincrement())
   type      InquiryType
-  name      String?     @db.VarChar(50)
-  /// 返信先。任意（無いと返信できない）
-  email     String?     @db.VarChar(254)
+  name      String      @db.VarChar(50)
+  /// 返信先
+  email     String      @db.VarChar(254)
   body      String      @db.Text
   createdAt DateTime    @default(now()) @map("created_at")
 

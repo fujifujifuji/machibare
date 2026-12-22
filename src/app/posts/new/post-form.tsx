@@ -6,11 +6,16 @@ import { Field, FormMessage, inputClass, submitClass } from "@/components/form-c
 import { ImagePickerButton } from "@/components/image-picker-button";
 import {
   OTHER_APP_SLUG,
+  bodyTypeLabels,
+  bodyTypeOrder,
   categoryDescriptions,
   categoryLabels,
   categoryOrder,
+  drinkingLabels,
   genderLabels,
   genderOrder,
+  habitOrder,
+  smokingLabels,
 } from "@/lib/labels";
 import { prefectures } from "@/lib/prefectures";
 import type { FormState } from "@/lib/validation";
@@ -300,7 +305,84 @@ export function PostForm({
             </div>
             <ErrorList errors={errors.partnerHeight} />
           </div>
+
+          <Field label="体型" htmlFor="partnerBodyType" errors={errors.partnerBodyType}>
+            <select
+              id="partnerBodyType"
+              name="partnerBodyType"
+              defaultValue={values.partnerBodyType ?? ""}
+              className={inputClass}
+            >
+              <option value="">選択しない</option>
+              {bodyTypeOrder.map((bodyType) => (
+                <option key={bodyType} value={bodyType}>
+                  {bodyTypeLabels[bodyType]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field
+            label="職業"
+            htmlFor="partnerOccupation"
+            hint="例：会社員、看護師、経営者"
+            errors={errors.partnerOccupation}
+          >
+            <input
+              id="partnerOccupation"
+              name="partnerOccupation"
+              maxLength={50}
+              defaultValue={values.partnerOccupation}
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="飲酒" htmlFor="partnerDrinking" errors={errors.partnerDrinking}>
+            <select
+              id="partnerDrinking"
+              name="partnerDrinking"
+              defaultValue={values.partnerDrinking ?? ""}
+              className={inputClass}
+            >
+              <option value="">選択しない</option>
+              {habitOrder.map((habit) => (
+                <option key={habit} value={habit}>
+                  {drinkingLabels[habit]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="喫煙" htmlFor="partnerSmoking" errors={errors.partnerSmoking}>
+            <select
+              id="partnerSmoking"
+              name="partnerSmoking"
+              defaultValue={values.partnerSmoking ?? ""}
+              className={inputClass}
+            >
+              <option value="">選択しない</option>
+              {habitOrder.map((habit) => (
+                <option key={habit} value={habit}>
+                  {smokingLabels[habit]}
+                </option>
+              ))}
+            </select>
+          </Field>
         </div>
+
+        <Field
+          label="会員番号"
+          htmlFor="partnerMemberId"
+          hint="アプリのプロフィールに表示されている会員番号・ID"
+          errors={errors.partnerMemberId}
+        >
+          <input
+            id="partnerMemberId"
+            name="partnerMemberId"
+            maxLength={50}
+            autoComplete="off"
+            defaultValue={values.partnerMemberId}
+            className={inputClass}
+          />
+        </Field>
 
         <Field
           label="市区町村など"

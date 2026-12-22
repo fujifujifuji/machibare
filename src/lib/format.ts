@@ -1,5 +1,5 @@
-import type { Gender } from "@/generated/prisma/enums";
-import { genderLabels } from "./labels";
+import type { BodyType, Gender } from "@/generated/prisma/enums";
+import { bodyTypeLabels, genderLabels } from "./labels";
 import { prefectureName } from "./prefectures";
 
 const dateTimeFormatter = new Intl.DateTimeFormat("ja-JP", {
@@ -36,6 +36,7 @@ export function partnerTraits(post: {
   partnerPrefecture: number | null;
   partnerAge: number | null;
   partnerHeight: number | null;
+  partnerBodyType: BodyType | null;
   createdAt: Date;
 }): string[] {
   return [
@@ -43,6 +44,7 @@ export function partnerTraits(post: {
     prefectureName(post.partnerPrefecture),
     post.partnerAge !== null ? formatAgeAt(post.partnerAge, post.createdAt) : null,
     post.partnerHeight !== null ? `${post.partnerHeight}cm` : null,
+    post.partnerBodyType !== null ? bodyTypeLabels[post.partnerBodyType] : null,
   ].filter((trait): trait is string => trait !== null);
 }
 
