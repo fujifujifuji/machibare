@@ -45,3 +45,14 @@ export function partnerTraits(post: {
     post.partnerHeight !== null ? `${post.partnerHeight}cm` : null,
   ].filter((trait): trait is string => trait !== null);
 }
+
+/** 2 ページ目以降のタイトルに付ける「（2ページ目）」 */
+export function pageSuffix(page: number): string {
+  return page > 1 ? `（${page}ページ目）` : "";
+}
+
+/** 改行や連続する空白をまとめて、max 文字で切り詰める（ディスクリプション用） */
+export function summarize(text: string, max: number): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max)}…` : flat;
+}

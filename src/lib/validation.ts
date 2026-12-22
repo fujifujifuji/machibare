@@ -31,6 +31,7 @@ export const postSchema = z.object({
   /** アプリで「その他」を選んだときだけ必須（アクション側で確認する） */
   otherAppName: optionalText(50, "アプリ名"),
   category: z.enum(TroubleCategory, { error: "トラブルの種類を選択してください" }),
+  otherCategoryName: optionalText(50, "トラブルの内容"),
   body: z
     .string()
     .trim()

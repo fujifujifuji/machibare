@@ -54,6 +54,8 @@ export function PostForm({
   );
   const isOtherApp =
     apps.find((app) => app.id.toString() === appId)?.slug === OTHER_APP_SLUG;
+  const [category, setCategory] = useState(values.category ?? "");
+  const isOtherCategory = category === "OTHER";
 
   return (
     <form
@@ -108,29 +110,50 @@ export function PostForm({
           <RequiredMark />
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {categoryOrder.map((category) => (
+          {categoryOrder.map((option) => (
             <label
-              key={category}
+              key={option}
               className="flex cursor-pointer items-start gap-2 rounded-md border border-zinc-200 px-3 py-2 has-[:checked]:border-red-500 has-[:checked]:bg-red-50"
             >
               <input
                 type="radio"
                 name="category"
-                value={category}
+                value={option}
                 required
-                defaultChecked={values.category === category}
+                checked={category === option}
+                onChange={(event) => setCategory(event.target.value)}
                 className="mt-1 accent-red-600"
               />
               <span>
-                <span className="text-sm font-bold">{categoryLabels[category]}</span>
+                <span className="text-sm font-bold">{categoryLabels[option]}</span>
                 <span className="block text-xs text-zinc-500">
-                  {categoryDescriptions[category]}
+                  {categoryDescriptions[option]}
                 </span>
               </span>
             </label>
           ))}
         </div>
         <ErrorList errors={errors.category} />
+        {isOtherCategory && (
+          <div className="mt-2">
+            <Field
+              label="トラブルの内容"
+              htmlFor="otherCategoryName"
+              required
+              errors={errors.otherCategoryName}
+            >
+              <input
+                id="otherCategoryName"
+                name="otherCategoryName"
+                required
+                maxLength={50}
+                defaultValue={values.otherCategoryName}
+                placeholder="例：ドタキャン、ストーカー被害"
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        )}
       </fieldset>
 
       <fieldset className="grid gap-1.5">

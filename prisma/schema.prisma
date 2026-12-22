@@ -39,12 +39,27 @@ enum ReportReason {
   OTHER // その他
 }
 
+/// アプリの区分（アプリ一覧のセクション分け）
+enum AppGroup {
+  SNS // SNS（X・Instagram など）
+  PAPAKATSU // パパ活アプリ
+  MATCHING // マッチングアプリ
+  MARRIED // 既婚者マッチングアプリ
+}
+
 /// マッチングアプリ・出会い系サービス
 model App {
   id        Int      @id @default(autoincrement())
   slug      String   @unique @db.VarChar(64)
   name      String   @db.VarChar(64)
+  group     AppGroup @default(MATCHING) @map("app_group")
   sortOrder Int      @default(0) @map("sort_order")
+
+  // アプリ詳細ページに出す紹介（未登録なら表示しない）
+  company     String? @db.VarChar(100) // 運営会社
+  officialUrl String? @map("official_url") @db.VarChar(255) // 公式サイト
+  description String? @db.Text // 紹介文
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -60,6 +75,7 @@ model Post {
   /// アプリで「その他」を選んだときのアプリ名
   otherAppName      String?         @map("other_app_name") @db.VarChar(50)
   category          TroubleCategory
+  otherCategoryName String?         @map("other_category_name") @db.VarChar(50) // 種類が「その他」のときの内容
   body              String          @db.Text
   /// 相手のプロフィール名（アプリ上の表示名）
   partnerName       String?         @map("partner_name") @db.VarChar(50)

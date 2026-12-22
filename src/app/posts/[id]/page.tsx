@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CategoryBadge } from "@/components/category-badge";
-import { formatAgeAt, formatDateTime } from "@/lib/format";
+import { formatAgeAt, formatDateTime, partnerTraits, summarize } from "@/lib/format";
 import { appDisplayName, genderLabels, metLabel, postHeading } from "@/lib/labels";
 import { prefectureName } from "@/lib/prefectures";
 import { parseId } from "@/lib/search-params";
@@ -20,9 +21,12 @@ export async function generateMetadata({
 }: PageProps<"/posts/[id]">): Promise<Metadata> {
   const post = await getPost((await params).id);
   if (!post) return {};
+  const heading = postHeading(post);
+  const traits = partnerTraits(post);
+  const about = traits.length > 0 ? `（${traits.join("・")}）` : "";
   return {
-    title: postHeading(post),
-    description: post.body.slice(0, 120),
+    title: heading,
+    description: summarize(`${heading}${about}の報告。${post.body}`, 120),
   };
 }
 
@@ -33,19 +37,20 @@ export default async function PostDetailPage({ params }: PageProps<"/posts/[id]"
 
   return (
     <div className="space-y-6">
-      <nav className="text-xs text-zinc-500">
-        <Link href="/" className="hover:underline">
-          トップ
-        </Link>
-        {" › "}
-        <Link href={`/apps/${post.app.slug}`} className="hover:underline">
-          {post.app.name}
-        </Link>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { name: "アプリ一覧", href: "/apps" },
+          { name: post.app.name, href: `/apps/${post.app.slug}` },
+          { name: postHeading(post), href: `/posts/${post.id}` },
+        ]}
+      />
 
       <article className="rounded-lg border border-zinc-200 bg-white p-5">
         <div className="flex items-center gap-2">
-          <CategoryBadge category={post.category} />
+          <CategoryBadge
+            category={post.category}
+            otherCategoryName={post.otherCategoryName}
+          />
           <Link
             href={`/apps/${post.app.slug}`}
             className="text-sm font-bold text-zinc-600 hover:underline"

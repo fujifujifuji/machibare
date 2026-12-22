@@ -5,6 +5,7 @@ import { SITE_NAME } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "利用規約",
+  description: `${SITE_NAME}の利用規約です。投稿の禁止事項、投稿の削除、免責事項などを定めています。`,
 };
 
 // TODO: 公開前に運営者名・連絡先・管轄裁判所を確定し、専門家の確認を受ける
@@ -12,7 +13,7 @@ const OPERATOR = "【運営者名】";
 
 export default function TermsPage() {
   return (
-    <LegalDocument title="利用規約" enactedOn="2026年12月22日">
+    <LegalDocument title="利用規約" path="/terms" enactedOn="2026年12月22日">
       <p>
         この利用規約（以下「本規約」）は、{OPERATOR}（以下「運営者」）が提供する「{SITE_NAME}」（以下「本サービス」）の利用条件を定めるものです。本サービスを利用するすべての方（以下「利用者」）は、本規約に同意したうえで本サービスを利用するものとします。
       </p>

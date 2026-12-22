@@ -13,12 +13,6 @@ export function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-/** サイトの URL（通知に載せるリンク用） */
-export function siteUrl(path: string): string {
-  const base = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return `${base}${path}`;
-}
-
 /**
  * Slack の Incoming Webhook に通知する。
  * SLACK_WEBHOOK_URL が未設定なら何もしない。失敗しても例外は投げずログだけ残す。

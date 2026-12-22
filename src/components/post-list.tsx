@@ -28,7 +28,10 @@ export function PostList({
             className="block px-4 py-3 transition-colors hover:bg-zinc-50"
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <CategoryBadge category={post.category} />
+              <CategoryBadge
+                category={post.category}
+                otherCategoryName={post.otherCategoryName}
+              />
               <span className="text-sm font-bold text-zinc-900">
                 {appDisplayName(post.app, post.otherAppName)}
               </span>

@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { PostList } from "@/components/post-list";
-import { PostSearchForm } from "@/components/post-search-form";
-import { categoryDescriptions, categoryLabels, categoryOrder } from "@/lib/labels";
+import {
+  categoryDescriptions,
+  categoryLabels,
+  categoryOrder,
+  categoryPath,
+} from "@/lib/labels";
 import { findAllApps } from "@/repositories/app-repository";
 import { findLatestPosts } from "@/repositories/post-repository";
 
@@ -32,8 +36,6 @@ export default async function Home() {
         </Link>
       </section>
 
-      <PostSearchForm action="/posts" apps={apps} defaults={{}} />
-
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-bold">アプリから探す</h2>
@@ -61,7 +63,7 @@ export default async function Home() {
           {categoryOrder.map((category) => (
             <li key={category}>
               <Link
-                href={`/posts?category=${category}`}
+                href={categoryPath(category)}
                 className="block rounded-lg border border-zinc-200 bg-white px-4 py-3 hover:border-zinc-400"
               >
                 <span className="font-bold">{categoryLabels[category]}</span>

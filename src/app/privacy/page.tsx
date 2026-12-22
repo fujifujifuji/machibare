@@ -5,6 +5,7 @@ import { SITE_NAME } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "プライバシーポリシー",
+  description: `${SITE_NAME}のプライバシーポリシーです。取得する情報、利用目的、第三者への提供、開示・削除の請求について定めています。`,
 };
 
 // TODO: 公開前に運営者名・利用する外部サービス（アクセス解析・広告など）を確定し、専門家の確認を受ける
@@ -12,7 +13,7 @@ const OPERATOR = "【運営者名】";
 
 export default function PrivacyPage() {
   return (
-    <LegalDocument title="プライバシーポリシー" enactedOn="2026年12月22日">
+    <LegalDocument title="プライバシーポリシー" path="/privacy" enactedOn="2026年12月22日">
       <p>
         {OPERATOR}（以下「運営者」）は、「{SITE_NAME}」（以下「本サービス」）における利用者の情報の取扱いについて、次のとおり定めます。
       </p>

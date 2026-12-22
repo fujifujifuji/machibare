@@ -8,6 +8,8 @@ import type { AppSummary } from "./app-repository";
 export type PostListItem = {
   id: number;
   category: TroubleCategory;
+  /** 種類で「その他」を選んだときの内容 */
+  otherCategoryName: string | null;
   /** アプリで「その他」を選んだときのアプリ名 */
   otherAppName: string | null;
   partnerName: string | null;
@@ -36,8 +38,6 @@ export type PostDetail = PostListItem & {
 export type PostSearchCondition = {
   appId?: number;
   category?: TroubleCategory;
-  /** 本文・相手の名前・その他のアプリ名の部分一致 */
-  keyword?: string;
 };
 
 export type PostPage = {
@@ -52,6 +52,7 @@ export type CreatePostInput = {
   appId: number;
   otherAppName: string | null;
   category: TroubleCategory;
+  otherCategoryName: string | null;
   body: string;
   partnerName: string | null;
   partnerGender: Gender;
@@ -68,6 +69,7 @@ const EXCERPT_LENGTH = 80;
 const listSelect = {
   id: true,
   category: true,
+  otherCategoryName: true,
   otherAppName: true,
   body: true,
   partnerName: true,
@@ -94,20 +96,10 @@ function toListItem({ _count, body, ...row }: ListRow): PostListItem {
 }
 
 function buildWhere(condition: PostSearchCondition): Prisma.PostWhereInput {
-  const keyword = condition.keyword?.trim();
   return {
     status: "PUBLISHED",
     appId: condition.appId,
     category: condition.category,
-    ...(keyword
-      ? {
-          OR: [
-            { body: { contains: keyword } },
-            { partnerName: { contains: keyword } },
-            { otherAppName: { contains: keyword } },
-          ],
-        }
-      : {}),
   };
 }
 

@@ -47,32 +47,31 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
         </select>
       </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="お名前" htmlFor="name" errors={errors.name}>
-          <input
-            id="name"
-            name="name"
-            maxLength={50}
-            defaultValue={values.name}
-            className={inputClass}
-          />
-        </Field>
-        <Field
-          label="メールアドレス"
-          htmlFor="email"
-          hint="返信が必要な場合は入力してください"
-          errors={errors.email}
-        >
-          <input
-            id="email"
-            name="email"
-            type="email"
-            maxLength={254}
-            defaultValue={values.email}
-            className={inputClass}
-          />
-        </Field>
-      </div>
+      <Field label="お名前" htmlFor="name" errors={errors.name}>
+        <input
+          id="name"
+          name="name"
+          maxLength={50}
+          defaultValue={values.name}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field
+        label="メールアドレス"
+        htmlFor="email"
+        hint="返信が必要な場合は入力してください"
+        errors={errors.email}
+      >
+        <input
+          id="email"
+          name="email"
+          type="email"
+          maxLength={254}
+          defaultValue={values.email}
+          className={inputClass}
+        />
+      </Field>
 
       <Field
         label="お問い合わせ内容"

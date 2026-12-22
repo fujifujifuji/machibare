@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: `%s｜${SITE_NAME}`,
   },
   description:
-    "Tinder、Pairs、with、タップル、シュガーダディ、ペイターズ、ハッピーメール、ワクワクメール、Jメール、ラブアンなど、マッチングアプリ・出会い系で遭遇した詐欺・業者・美人局などのトラブル情報を共有する掲示板です。",
+    "Tinder、Pairs、with、タップル、シュガーダディ、ペイターズ、ハッピーメール、ワクワクメール、Jメール、ラブアン、東京カレンダー、Paddyなど、マッチングアプリ・出会い系で遭遇した詐欺・業者・美人局などのトラブル情報を共有する掲示板です。",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

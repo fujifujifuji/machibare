@@ -9,7 +9,8 @@ import { createComment } from "@/repositories/comment-repository";
 import { createPost, existsPublishedPost } from "@/repositories/post-repository";
 import { createReport } from "@/repositories/report-repository";
 import { OTHER_APP_SLUG, postHeading } from "@/lib/labels";
-import { escapeSlack, notifySlack, siteUrl, truncate } from "@/lib/slack";
+import { siteUrl } from "@/lib/site";
+import { escapeSlack, notifySlack, truncate } from "@/lib/slack";
 import {
   commentSchema,
   formValues,
@@ -25,6 +26,7 @@ const postFields = [
   "appId",
   "otherAppName",
   "category",
+  "otherCategoryName",
   "body",
   "partnerName",
   "partnerGender",
@@ -73,9 +75,19 @@ export async function createPostAction(
         values,
       };
     }
+    const isOtherCategory = parsed.data.category === "OTHER";
+    if (isOtherCategory && !parsed.data.otherCategoryName) {
+      return {
+        status: "error",
+        message: "入力内容を確認してください。",
+        errors: { otherCategoryName: ["トラブルの内容を入力してください"] },
+        values,
+      };
+    }
     const input = {
       ...parsed.data,
       otherAppName: isOtherApp ? parsed.data.otherAppName : null,
+      otherCategoryName: isOtherCategory ? parsed.data.otherCategoryName : null,
     };
     postId = await createPost(input);
 

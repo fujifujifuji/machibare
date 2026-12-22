@@ -1,4 +1,5 @@
 import type {
+  AppGroup,
   Gender,
   InquiryType,
   ReportReason,
@@ -10,12 +11,31 @@ export const SITE_NAME = "マチバレ";
 /** アプリ一覧のうち「その他」の slug（選ぶとアプリ名を入力する） */
 export const OTHER_APP_SLUG = "other";
 
+/** アプリ一覧のセクション（この順に並べる） */
+export const appGroupLabels: Record<AppGroup, string> = {
+  PAPAKATSU: "パパ活",
+  MATCHING: "マッチングアプリ",
+  MARRIED: "既婚者マッチングアプリ",
+  SNS: "SNS",
+};
+
+export const appGroupOrder = Object.keys(appGroupLabels) as AppGroup[];
+
 export const categoryLabels: Record<TroubleCategory, string> = {
   SCAM: "詐欺",
   VENDOR: "業者",
   BADGER_GAME: "美人局",
   SOLICITATION: "勧誘",
   OTHER: "その他",
+};
+
+/** カテゴリ別ページの URL に使う slug（/category/scam など） */
+export const categorySlugs: Record<TroubleCategory, string> = {
+  SCAM: "scam",
+  VENDOR: "vendor",
+  BADGER_GAME: "badger-game",
+  SOLICITATION: "solicitation",
+  OTHER: "other",
 };
 
 export const categoryDescriptions: Record<TroubleCategory, string> = {
@@ -54,8 +74,14 @@ export const inquiryTypeOrder = Object.keys(inquiryTypeLabels) as InquiryType[];
 export const genderOrder = Object.keys(genderLabels) as Gender[];
 export const reportReasonOrder = Object.keys(reportReasonLabels) as ReportReason[];
 
-export function isTroubleCategory(value: unknown): value is TroubleCategory {
-  return typeof value === "string" && value in categoryLabels;
+/** カテゴリ別ページのパス */
+export function categoryPath(category: TroubleCategory): string {
+  return `/category/${categorySlugs[category]}`;
+}
+
+/** slug からカテゴリを引く（該当なしは undefined） */
+export function categoryFromSlug(slug: string): TroubleCategory | undefined {
+  return categoryOrder.find((category) => categorySlugs[category] === slug);
 }
 
 /** 表示用のアプリ名（「その他」で入力されたアプリ名があればそれを添える） */
@@ -68,15 +94,26 @@ export function appDisplayName(
     : app.name;
 }
 
+/** 表示用のトラブルの種類（「その他」で入力された内容があればそれを添える） */
+export function categoryDisplayName(
+  category: TroubleCategory,
+  otherCategoryName: string | null,
+): string {
+  return category === "OTHER" && otherCategoryName
+    ? `${categoryLabels[category]}（${otherCategoryName}）`
+    : categoryLabels[category];
+}
+
 /** 投稿の見出し（タイトル欄がないため、アプリ・種類・相手の名前から組み立てる） */
 export function postHeading(post: {
   app: { slug: string; name: string };
   otherAppName: string | null;
   category: TroubleCategory;
+  otherCategoryName: string | null;
   partnerName: string | null;
 }): string {
   const partner = post.partnerName ? `「${post.partnerName}」` : "";
-  return `${appDisplayName(post.app, post.otherAppName)}の${categoryLabels[post.category]}${partner}`;
+  return `${appDisplayName(post.app, post.otherAppName)}の${categoryDisplayName(post.category, post.otherCategoryName)}${partner}`;
 }
 
 export function isInquiryType(value: unknown): value is InquiryType {
