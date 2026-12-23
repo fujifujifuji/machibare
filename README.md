@@ -4,7 +4,7 @@
 
 - Next.js 16 (App Router) / React 19 / Tailwind CSS 4
 - MySQL + Prisma 7（`@prisma/adapter-mariadb` で接続）
-- Node.js 24（`.node-version`）
+- Node.js 26（`.node-version`）
 
 ## ディレクトリ構成
 
