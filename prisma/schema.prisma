@@ -1,0 +1,182 @@
+// マチバレ DB スキーマ
+// DB へのアクセスは src/repositories/ 配下からのみ行う。
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// トラブルの種類
+enum TroubleCategory {
+  SCAM // 詐欺
+  VENDOR // 業者
+  BADGER_GAME // 美人局
+  SOLICITATION // 勧誘（投資・MLM・宗教など）
+  OTHER // その他
+}
+
+/// 相手の性別
+enum Gender {
+  FEMALE // 女性
+  MALE // 男性
+}
+
+/// 相手の体型
+enum BodyType {
+  SLIM // スリム
+  SLIGHTLY_SLIM // やや細め
+  AVERAGE // 普通
+  GLAMOROUS // グラマー
+  MUSCULAR // 筋肉質
+  SLIGHTLY_CHUBBY // ややぽっちゃり
+  CHUBBY // ぽっちゃり
+}
+
+/// 飲酒・喫煙の頻度
+enum Habit {
+  YES // 飲む／吸う
+  SOMETIMES // ときどき
+  NO // 飲まない／吸わない
+}
+
+/// 投稿・コメントの公開状態（通報対応などで非表示にする）
+enum PublishStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+/// 通報理由
+enum ReportReason {
+  PERSONAL_INFO // 個人情報の掲載
+  DEFAMATION // 誹謗中傷・事実無根
+  SPAM // スパム・宣伝
+  OTHER // その他
+}
+
+/// アプリの区分（アプリ一覧のセクション分け）
+enum AppGroup {
+  SNS // SNS（X・Instagram など）
+  PAPAKATSU // パパ活アプリ
+  MATCHING // マッチングアプリ
+  MARRIED // 既婚者マッチングアプリ
+}
+
+/// マッチングアプリ・出会い系サービス
+model App {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique @db.VarChar(64)
+  name      String   @db.VarChar(64)
+  group     AppGroup @default(MATCHING) @map("app_group")
+  sortOrder Int      @default(0) @map("sort_order")
+
+  // アプリ詳細ページに出す紹介（未登録なら表示しない）
+  company     String? @db.VarChar(100) // 運営会社
+  officialUrl String? @map("official_url") @db.VarChar(255) // 公式サイト
+  description String? @db.Text // 紹介文
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  posts Post[]
+
+  @@map("apps")
+}
+
+/// トラブル情報の投稿
+model Post {
+  id                Int             @id @default(autoincrement())
+  appId             Int             @map("app_id")
+  /// アプリで「その他」を選んだときのアプリ名
+  otherAppName      String?         @map("other_app_name") @db.VarChar(50)
+  category          TroubleCategory
+  otherCategoryName String?         @map("other_category_name") @db.VarChar(50) // 種類が「その他」のときの内容
+  body              String          @db.Text
+  /// 相手のプロフィール名（アプリ上の表示名）
+  partnerName       String?         @map("partner_name") @db.VarChar(50)
+  /// 相手の性別
+  partnerGender     Gender          @map("partner_gender")
+  /// 相手の都道府県（JIS X 0401 の都道府県コード 1〜47）
+  partnerPrefecture Int?            @map("partner_prefecture") @db.UnsignedTinyInt
+  /// 相手の年齢（投稿時点。表示時は投稿日時点の年齢として出す）
+  partnerAge        Int?            @map("partner_age") @db.UnsignedTinyInt
+  /// 相手の身長（cm）
+  partnerHeight     Int?            @map("partner_height") @db.UnsignedSmallInt
+  partnerBodyType   BodyType?       @map("partner_body_type") // 体型
+  partnerOccupation String?         @map("partner_occupation") @db.VarChar(50) // 職業
+  partnerDrinking   Habit?          @map("partner_drinking") // 飲酒
+  partnerSmoking    Habit?          @map("partner_smoking") // 喫煙
+  partnerMemberId   String?         @map("partner_member_id") @db.VarChar(50) // アプリの会員番号・ID
+  /// 実際に会ったかどうか
+  met               Boolean
+  /// 市区町村など（都道府県より細かい地域）
+  area              String?         @db.VarChar(50)
+  /// 投稿者のニックネーム
+  nickname          String          @default("名無しさん") @db.VarChar(30)
+  status            PublishStatus   @default(PUBLISHED)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  app      App       @relation(fields: [appId], references: [id])
+  comments Comment[]
+  reports  Report[]
+
+  @@index([status, createdAt])
+  @@index([appId, status, createdAt])
+  @@index([category, status, createdAt])
+  @@map("posts")
+}
+
+/// 投稿へのコメント
+model Comment {
+  id        Int           @id @default(autoincrement())
+  postId    Int           @map("post_id")
+  body      String        @db.Text
+  nickname  String        @default("名無しさん") @db.VarChar(30)
+  status    PublishStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, status, createdAt])
+  @@map("comments")
+}
+
+/// 投稿への通報（運営が確認して対応する）
+model Report {
+  id        Int          @id @default(autoincrement())
+  postId    Int          @map("post_id")
+  reason    ReportReason
+  detail    String?      @db.Text
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@map("reports")
+}
+
+/// 問い合わせの種類
+enum InquiryType {
+  DELETION_REQUEST // 投稿の削除依頼
+  BUG // 不具合の報告
+  OTHER // その他
+}
+
+/// 運営への問い合わせ
+model Inquiry {
+  id        Int         @id @default(autoincrement())
+  type      InquiryType
+  name      String      @db.VarChar(50)
+  /// 返信先
+  email     String      @db.VarChar(254)
+  body      String      @db.Text
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("inquiries")
+}
