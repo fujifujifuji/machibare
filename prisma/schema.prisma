@@ -180,3 +180,83 @@ model Inquiry {
   @@index([createdAt])
   @@map("inquiries")
 }
+
+// ---------------------------------------------------------------------------
+// ログイン（Better Auth が読み書きする。設定は src/lib/auth.ts）
+// モデル名・フィールド名は Better Auth の決まりなので変えないこと
+// ---------------------------------------------------------------------------
+
+/// ログインしたユーザー
+model User {
+  id            String   @id
+  /// ログイン元（Google など）の名前。本名のことがあるので画面には出さない
+  name          String   @db.Text
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
+  image         String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  sessions Session[]
+  accounts Account[]
+
+  @@map("users")
+}
+
+/// ログイン中のセッション
+model Session {
+  id        String   @id
+  /// 大文字と小文字を区別して照合する（utf8mb4_bin。Prisma では書けないのでマイグレーションで指定）
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address") @db.Text
+  userAgent String?  @map("user_agent") @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  userId    String   @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// ユーザーに紐付く外部アカウント（Google。今後 X・LINE も同じ表に入る）
+model Account {
+  id                    String    @id
+  /// ログイン元でのユーザー ID（Google なら sub）
+  accountId             String    @map("account_id") @db.VarChar(191)
+  /// ログイン元（google など）
+  providerId            String    @map("provider_id") @db.VarChar(191)
+  accessToken           String?   @map("access_token") @db.Text
+  refreshToken          String?   @map("refresh_token") @db.Text
+  idToken               String?   @map("id_token") @db.Text
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?   @db.Text
+  password              String?   @db.Text // Better Auth の必須列（パスワードログインは使わない）
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  userId                String    @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // 同時に 2 回ログインが届いても、同じ外部アカウントの行を二重に作らせない
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+/// ログイン手続き中の一時データ（OAuth の state など）
+model Verification {
+  id         String   @id
+  /// Session.token と同じく大文字と小文字を区別して照合する
+  identifier String   @db.Text
+  value      String   @db.Text
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier(length: 191)])
+  @@map("verifications")
+}

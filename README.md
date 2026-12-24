@@ -12,9 +12,10 @@
 | --- | --- |
 | `prisma/schema.prisma` | テーブル定義 |
 | `prisma/seed.ts` | 初期データ（アプリ一覧） |
-| `src/repositories/` | DB とのやりとり。DB へのアクセスはここからだけ行う |
+| `src/repositories/` | DB とのやりとり。DB へのアクセスはここからだけ行う（ログイン関連の表は Better Auth が読み書きする） |
 | `src/app/posts/actions.ts` | Server Actions（投稿・コメント・通報） |
 | `src/app/contact/actions.ts` | Server Action（お問い合わせ） |
+| `src/lib/auth.ts` | ログイン（Better Auth）の設定。ログイン中のユーザーは `src/lib/viewer.ts` の `getViewer()` で取る |
 | `src/lib/slack.ts` | Slack 通知（新規投稿・お問い合わせ） |
 | `src/lib/` | 表示ラベル・バリデーションなどの共通処理 |
 | `src/components/` | 共通 UI |
@@ -31,7 +32,9 @@ cp .env.example .env        # DATABASE_URL を自分の MySQL に合わせて書
 | --- | --- |
 | `DATABASE_URL` | MySQL の接続先 |
 | `SLACK_WEBHOOK_URL` | 新規投稿・お問い合わせを通知する Slack の Incoming Webhook URL。未設定なら通知しない |
-| `SITE_URL` | Slack 通知に載せるリンクのベース URL |
+| `SITE_URL` | サイトの公開 URL。Slack 通知のリンクと Google ログインの戻り先に使う |
+| `BETTER_AUTH_SECRET` | ログインの暗号化などに使う秘密の値（`openssl rand -base64 32` で作る） |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google ログインの OAuth クライアント。`BETTER_AUTH_SECRET` と合わせて 3 つ揃うまでログインボタンは出ない |
 
 日本語を保存するため、DB は utf8mb4 で作成しておく（MySQL 5.7 はサーバーの既定が latin1 のため）。
 
@@ -45,6 +48,23 @@ npm run db:seed             # アプリ一覧を登録
 npm run dev
 ```
 
+## Google ログインの設定
+
+[Google Cloud Console](https://console.cloud.google.com/) で行う。
+
+1. 「OAuth 同意画面」を設定する（ユーザーの種類は「外部」。スコープの追加は不要）。公開ステータスが「テスト」の間は、テストユーザーに登録したアカウントしかログインできない
+2. 「認証情報」→「OAuth クライアント ID」を「ウェブ アプリケーション」で作る。ローカル用と本番用は分ける
+
+   | | 承認済みのリダイレクト URI |
+   | --- | --- |
+   | ローカル | `http://localhost:3000/api/auth/callback/google` |
+   | 本番 | `https://<ドメイン>/api/auth/callback/google` |
+
+3. `.env` に `BETTER_AUTH_SECRET`・`GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` を設定し、`SITE_URL` が上の URI のドメインと一致していることを確認する
+4. `npm run db:deploy`（ローカルは `npm run db:migrate`）でテーブルを作り、アプリを再起動する
+
+本番の nginx では `proxy_set_header X-Real-IP $remote_addr;` を設定しておく（ログイン API の回数制限を IP ごとに数えるため）。
+
 ## 画面
 
 | URL | 内容 |
@@ -57,6 +77,7 @@ npm run dev
 | `/posts/new` | 投稿フォーム（画像は選択ボタンのみ。アップロード処理は未実装） |
 | `/posts/[id]` | 投稿詳細・コメント |
 | `/posts/[id]/report` | 通報フォーム |
+| `/login` | ログイン（Google） |
 | `/contact` | お問い合わせ（`?type=DELETION_REQUEST` で削除依頼を選択済みにする） |
 | `/terms` | 利用規約 |
 | `/privacy` | プライバシーポリシー |

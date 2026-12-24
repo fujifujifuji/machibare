@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountMenu } from "@/components/account-menu";
 import { SITE_NAME } from "@/lib/labels";
 import "./globals.css";
 
@@ -17,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ja" className="h-full antialiased">
       <body className="flex min-h-full flex-col font-sans">
         <header className="border-b border-zinc-200 bg-white">
-          <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
             <Link href="/" className="flex items-baseline gap-2">
               <span className="text-2xl font-black tracking-tight text-red-600">
                 {SITE_NAME}
@@ -26,16 +28,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 マッチングアプリのトラブル情報掲示板
               </span>
             </Link>
-            <nav className="flex items-center gap-2 text-sm font-bold">
+            <nav className="flex items-center gap-1 whitespace-nowrap text-sm font-bold sm:gap-2">
               <Link
                 href="/apps"
-                className="rounded-md px-3 py-2 text-zinc-700 hover:bg-zinc-100"
+                className="rounded-md px-2 py-2 text-zinc-700 sm:px-3 hover:bg-zinc-100"
               >
                 アプリ一覧
               </Link>
               <Link
                 href="/posts"
-                className="rounded-md px-3 py-2 text-zinc-700 hover:bg-zinc-100"
+                className="rounded-md px-2 py-2 text-zinc-700 sm:px-3 hover:bg-zinc-100"
               >
                 投稿一覧
               </Link>
@@ -45,6 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               >
                 投稿する
               </Link>
+              <Suspense>
+                <AccountMenu />
+              </Suspense>
             </nav>
           </div>
         </header>
