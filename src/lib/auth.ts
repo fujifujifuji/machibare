@@ -24,7 +24,8 @@ function createAuth() {
     // 省略すると Host ヘッダーから推定され、偽の Host で戻り先を変えられるため必ず指定する
     baseURL: siteUrl(""),
     secret: process.env.BETTER_AUTH_SECRET,
-    database: prismaAdapter(prisma, { provider: "mysql" }),
+    // 初回登録の途中で失敗したとき、ユーザーだけが残って以後ログインできなくなるのを防ぐ
+    database: prismaAdapter(prisma, { provider: "mysql", transaction: true }),
     // X・LINE を追加するときは、ここに twitter / line を足してログイン画面にボタンを置く
     socialProviders: isGoogleLoginEnabled()
       ? {
