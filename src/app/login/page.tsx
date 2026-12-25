@@ -17,6 +17,8 @@ function errorMessage(code: string): string {
   switch (code) {
     case "access_denied":
       return "ログインがキャンセルされました。";
+    case "account_not_linked":
+      return "このメールアドレスは、別のアカウントですでに登録されているため、ログインできません。";
     case EMAIL_UNVERIFIED_ERROR:
       return "Google アカウントのメールアドレスの確認が済んでいないため、ログインできません。";
     default:

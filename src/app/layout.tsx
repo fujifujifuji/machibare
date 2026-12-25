@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 マッチングアプリのトラブル情報掲示板
               </span>
             </Link>
-            <nav className="flex items-center gap-1 whitespace-nowrap text-sm font-bold sm:gap-2">
+            <nav className="flex flex-wrap items-center gap-1 whitespace-nowrap text-sm font-bold sm:gap-2">
               <Link
                 href="/apps"
                 className="rounded-md px-2 py-2 text-zinc-700 sm:px-3 hover:bg-zinc-100"

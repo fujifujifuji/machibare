@@ -38,7 +38,11 @@ function createAuth() {
           },
         }
       : {},
-    account: { encryptOAuthTokens: true },
+    account: {
+      encryptOAuthTokens: true,
+      // メールアドレスは別の人に再割り当てされることがあるので、一致しても既存ユーザーに自動で紐付けない
+      accountLinking: { disableImplicitLinking: true },
+    },
     session: {
       expiresIn: SESSION_DAYS * 24 * 60 * 60,
       // Server Component では cookie を更新できず、DB の期限だけが延びてしまう。
